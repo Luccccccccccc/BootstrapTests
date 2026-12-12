@@ -1,7 +1,10 @@
 generate_bootstrap_data <- function(X, Y, a_hat = NA, b_hat = NA,
                                     epsilon_hat = NA, resampling_type)
 
+
 {
+  X <- as.matrix(X)
+  Y <- as.matrix(Y)
 
   # Checking the validity of the inputs
   if (length(X) != length(Y)){
@@ -48,7 +51,7 @@ generate_bootstrap_data <- function(X, Y, a_hat = NA, b_hat = NA,
     permutation = sample.int(n, replace = TRUE)
     X_st = X[permutation, ,drop = FALSE]
     epsilon_st = epsilon_hat[permutation]
-    Y_st = a_hat+b_hat%*%X_st+epsilon_st
+    Y_st = a_hat+X_st%*%b_hat+epsilon_st
   }
 
   # # Bootstrap of Category 4: fixed design residual bootstrap (using H0)
