@@ -208,6 +208,7 @@ generate_bootstrap_data <- function(X, Y, a_hat = NA, b_hat = NA,
 #' ArXiv preprint, \doi{10.48550/arXiv.2512.10546}
 #'
 #' @examples
+#'
 #' n <- 100
 #'
 #' # Under H1
@@ -232,7 +233,6 @@ perform_regression_test <- function(X, Y,
                                     show_progress = TRUE,
                                     bootstrapOptions = NULL)
 {
-
   # Initialize default values for the bootstrap options
   type_boot_user = "indep"
   type_stat_user = "eq"
