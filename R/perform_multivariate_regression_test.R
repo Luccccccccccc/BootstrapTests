@@ -189,6 +189,26 @@ perform_multivariate_regression_test <- function(X, Y,
               The p-values will not be valid.")
     }
   }
+  # Computation of the original statistics ===============================
+
+  # define the sample size
+  n = nrow(X)
+
+  dataframe<- data.frame(X = X, Y = Y)
+
+  model<- stats::lm(Y~X, data = dataframe)
+  # obtain estimates for parameters and residuals from the model
+  a_hat = model$coefficients[[1]]
+  b_hat = coef(model[-1L])
+  epsilon_hat = model$residuals
+
+  # Check for NA
+  if (any(is.na(a_hat) | is.na(b_hat) | is.na(epsilon_hat))) {
+    stop("Regression model fitting failed: NA values in estimates or residuals")
+  }
+
+  # calculate T_n = sqrt(n) * ||b_hat||2
+  true_stat = sqrt(n) * sqrt(sum(b_hat^2))
 
 }
 
