@@ -68,7 +68,7 @@ generate_bootstrap_data <- function(X, Y, a_hat = NA, b_hat = NA,
     permutation = sample.int(n, replace = TRUE)
     epsilon_st = epsilon_hat[permutation]
     X_st = X
-    Y_st = a_hat + b_hat*X_st + epsilon_st
+    Y_st = a_hat + b_hat%*%X_st + epsilon_st
   }
 
   #Bootstrap of Category 5: hybrid null bootstrap
