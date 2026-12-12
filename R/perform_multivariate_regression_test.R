@@ -2,6 +2,7 @@ generate_multivariate_bootstrap_data <- function(X, Y, a_hat = NA, b_hat = NA,
                                     epsilon_hat = NA, resampling_type)
 
 
+
 {
   X <- as.matrix(X)
   Y <- as.matrix(Y)
@@ -96,17 +97,101 @@ perform_multivariate_regression_test <- function(X, Y,
                                     nBootstrap = 100,
                                     show_progress = TRUE,
                                     bootstrapOptions = NULL) {
+
+  # Initialize default values for the bootstrap options
+  type_boot_user = "indep"
+  type_stat_user = "eq"
+
+  # Mapping vector from bootstrap options to the valid test statistics
+  map_bootstrap_to_stat = c( indep                   = "eq",
+                             NP                      = "cent")
+
+  # Read in the `bootstrapOptions` and set the user-specified options
+  if (is.list(bootstrapOptions) && length(bootstrapOptions) > 0){
+    if ("type_boot" %in% names(bootstrapOptions)){
+      type_boot_user = bootstrapOptions$type_boot
+    }
+    if ("type_stat" %in% names(bootstrapOptions)){
+      type_stat_user = bootstrapOptions$type_stat
+    } else {
+      # If user did not specify type_stat, we map it to the valid type_stat.
+      type_stat_user = map_bootstrap_to_stat[type_boot_user]
+    }
+    if ( !all(names(bootstrapOptions) %in% c( "type_boot", "type_stat" )) ){
+      stop("Please provide correct argument names for `bootstrapOptions`.
+            Valid names are: 'type_boot' and 'type_stat'.")
+    }
+  } else if (!is.list(bootstrapOptions) &&
+             !is.null(bootstrapOptions) &&
+             !is.character(bootstrapOptions)){
+    stop("Invalid bootstrap options. Please check your inputs.")}
+
+  # Checking the validity of the inputs
+  if ( is.numeric(X) == FALSE || is.numeric(Y) == FALSE ){
+    stop("X and Y must be numeric vectors or matrices. Please check your input data.")
+  }
+
+  # converting potential vectors to matrices.
   X <- as.matrix(X)
   Y <- as.matrix(Y)
   n <- nrow(X)
 
 
+  # Continuing checking the validity of the inputs
+  if (nrow(X) != nrow(Y)){
+    stop("The number of rows of X and Y must be the same. Here the row ammount of X is ",
+         nrow(X), " while the row ammount of Y is ", nrow(Y))
+  }
 
-  map_bootstrap_to_stat = c(indep                   = "eq",
-                             NP                      = "cent")
+  if (length(nBootstrap) > 1 || !is.finite(nBootstrap) || nBootstrap <= 0){
+    stop("nBootstrap must be a positive integer of length 1.")
+  }
 
+  if (nrow(X) < 1 || nrow(Y) < 1 ){
+    stop("X and Y must contain at least one entry.")
+  }
+
+
+  bootstrap_names_check <- c("indep", "NP")
+
+  if (type_boot_user %in% bootstrap_names_check == FALSE){
+    stop("Choose valid type_boot: either 'indep', 'NP'. Current input is ",
+         type_boot_user)
+  }
+
+  if (type_stat_user %in% c("eq", "cent") == FALSE){
+    stop("Choose valid type_stat: either 'eq' or 'cent'. Current input is",
+         type_stat_user)
+  }
+
+  if (!is.list(bootstrapOptions) &&
+      !is.null(bootstrapOptions) &&
+      bootstrapOptions == "all and also invalid"){
+    warning("Using 'all and also invalid' as bootstrapOptions is not recommended. ",
+            "This will return all theoretically valid and invalid combinations of ",
+            "bootstrap resampling schemes, and test statistics. ",
+            "Please use with caution.")
+  }
+
+  if (is.character(bootstrapOptions) &&
+      bootstrapOptions != "all and also invalid"  &&
+      bootstrapOptions != "all"){
+    warning("Invalid choice for bootstrapOptions. ",
+            "Please choose either 'all' or 'all and also invalid'. Current input is",
+            bootstrapOptions )
+  }
+
+  # Give warning for theoretically invalid bootstrap schemes
+  if (is.list(bootstrapOptions) && length(bootstrapOptions) > 0){
+    if ( type_stat_user != map_bootstrap_to_stat[type_boot_user] ){
+      warning("The combination of type_boot = '", type_boot_user, "'
+              and type_stat = '", type_stat_user, "' is theoretically invalid.
+              The p-values will not be valid.")
+    }
+  }
 
 }
+
 
 
 
