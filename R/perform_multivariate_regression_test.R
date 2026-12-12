@@ -28,17 +28,17 @@ generate_bootstrap_data <- function(X, Y, a_hat = NA, b_hat = NA,
   if (resampling_type == 'indep') {
     # random resampling (X*) from X and (Y*) from (Y)
     permutation_1 = sample.int(n, replace = TRUE)
-    X_st = X[permutation_1]
+    X_st = X[permutation_1, ,drop = FALSE]
     permutation_2 = sample.int(n, replace = TRUE)
-    Y_st = Y[permutation_2]
+    Y_st = Y[permutation_2, , drop = FALSE]
   }
 
   # Bootstrap of Category 2: empirical bootstrap (nonparametric)
   # Resample pairs (X*,Y*) from (X,Y).
   if (resampling_type == 'NP') {
     permutation = sample.int(n, replace = TRUE)
-    X_st = X[permutation]
-    Y_st = Y[permutation]
+    X_st = X[permutation, ,drop = FALSE]
+    Y_st = Y[permutation, ,drop = FALSE]
   }
 
   # Bootstrap of Category 3: residual bootstrap (should be equal to empirical bs)
