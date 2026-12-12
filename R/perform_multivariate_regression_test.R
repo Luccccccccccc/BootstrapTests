@@ -1,4 +1,4 @@
-generate_bootstrap_data <- function(X, Y, a_hat = NA, b_hat = NA,
+generate_multivariate_bootstrap_data <- function(X, Y, a_hat = NA, b_hat = NA,
                                     epsilon_hat = NA, resampling_type)
 
 
@@ -7,13 +7,14 @@ generate_bootstrap_data <- function(X, Y, a_hat = NA, b_hat = NA,
   Y <- as.matrix(Y)
 
   # Checking the validity of the inputs
-  if (length(X) != length(Y)){
-    stop("X and Y must have the same length. Here the length of X is ",
-         length(X), " while the length of Y is ", length(Y))
+  if (nrow(X) != nrow(Y)){
+    stop("X and Y must have the same number of rows. Here X has ",
+         nrow(X), " rows and Y has ", nrow(Y), ".")
   }
 
+
   # checking that relevant regression model inputs are given for resampling schemes
-  if ( (is.na(a_hat) || is.na(b_hat) || (sum(is.na(epsilon_hat))>0) )
+  if ( (anyNA(a_hat) || anyNA(b_hat) || anyNA(epsilon_hat) )
        &
        ( resampling_type == "res_bs" || resampling_type == "fixed_design_bs_Hnull"
          || resampling_type == "fixed_design_bs"
@@ -24,7 +25,7 @@ generate_bootstrap_data <- function(X, Y, a_hat = NA, b_hat = NA,
   }
 
   # define the sample size
-  n = length(X)
+  n = nrow(X)
 
   # Bootstrap of Category 1: independence resampling bootstrap
   # Independently resample X* from X and resample Y* from Y. No pairs!
@@ -84,6 +85,6 @@ generate_bootstrap_data <- function(X, Y, a_hat = NA, b_hat = NA,
   #   Y_st = a_hat+epsilon_st
   # }
 
-  bs_data <- list( X_st = X_st, Y_st = Y_st)
+  bs_data <- list(X_st = X_st, Y_st = Y_st)
   return(bs_data)
 }
