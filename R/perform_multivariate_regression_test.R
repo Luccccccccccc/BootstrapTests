@@ -88,3 +88,29 @@ generate_multivariate_bootstrap_data <- function(X, Y, a_hat = NA, b_hat = NA,
   bs_data <- list(X_st = X_st, Y_st = Y_st)
   return(bs_data)
 }
+
+
+
+
+perform_multivariate_regression_test <- function(X, Y,
+                                    nBootstrap = 100,
+                                    show_progress = TRUE,
+                                    bootstrapOptions = NULL) {
+  X <- as.matrix(X)
+  Y <- as.matrix(Y)
+  n <- nrow(X)
+
+
+
+  map_bootstrap_to_stat = c(indep                   = "eq",
+                             NP                      = "cent")
+
+
+}
+
+
+
+
+
+
+
