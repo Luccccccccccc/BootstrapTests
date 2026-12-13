@@ -357,11 +357,14 @@ perform_multivariate_regression_test <- function(X, Y,
       stat_st[iBootstrap] <- sqrt(n) * sqrt(sum((b_hat_st - as.integer(type_stat_user == "cent")*b_hat)^2))
 
     }
+    print(map_bootstrap_to_stat[type_boot_user])
+    print(type_stat_user)
+
     pvals_df <- data.frame(
       type_boot = type_boot_user,
       type_stat = type_stat_user,
       pvalue = mean(stat_st > stat_obs),
-      theoretically_valid = identical(type_stat_user,map_bootstrap_to_stat[type_stat_user]),
+      theoretically_valid = type_stat_user == map_bootstrap_to_stat[[type_boot_user]],
       quantile_95 = quantile(stat_st, probs = 0.95, names = FALSE),
       quantile_99 = quantile(stat_st, probs = 0.99, names = FALSE)
     )
