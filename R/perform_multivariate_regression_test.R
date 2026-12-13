@@ -106,6 +106,20 @@ perform_multivariate_regression_test <- function(X, Y,
   map_bootstrap_to_stat = c( indep                   = "eq",
                              NP                      = "cent")
 
+  # When a user chooses a valid bootstrap scheme not in list format, but as a single string
+  # (ex: bootstrapOptions = "indep"), the right mapping is chosen and assigned.
+  if (is.character(bootstrapOptions) &&
+      length(bootstrapOptions) == 1L &&
+      bootstrapOptions %in% names(map_bootstrap_to_stat)) {
+    bootstrapOptions <- list(
+      type_boot = bootstrapOptions,
+      type_stat = map_bootstrap_to_stat[[bootstrapOptions]]
+    )
+  }
+
+
+
+
   # Read in the `bootstrapOptions` and set the user-specified options
   if (is.list(bootstrapOptions) && length(bootstrapOptions) > 0){
     if ("type_boot" %in% names(bootstrapOptions)){
