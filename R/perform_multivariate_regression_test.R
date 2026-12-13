@@ -239,7 +239,7 @@ perform_multivariate_regression_test <- function(X, Y,
   if (is.null(q)) q <- numeric(nrow(R))
 
   # Check for NA
-  if (any(is.na(a_hat) | is.na(b_hat) | is.na(epsilon_hat))) {
+  if (anyNA(a_hat) || anyNA(b_hat) || anyNA(epsilon_hat)) {
     stop("Regression model fitting failed: NA values in estimates or residuals")
   }
   # calculate the original statistic: T_n = sqrt(n) * ||Rb_hat-q||2
