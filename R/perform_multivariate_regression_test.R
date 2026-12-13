@@ -354,7 +354,13 @@ perform_multivariate_regression_test <- function(X, Y,
       # Some validity checking
 
       # computes bootstrapped statistic
-      stat_st[iBootstrap] <- sqrt(n) * sqrt(sum((b_hat_st - as.integer(type_stat_user == "cent")*b_hat)^2))
+      delta_st <- if (type_stat_user == "cent") {
+        R %*% (b_hat_st - b_hat)
+      } else {
+        R %*% b_hat_st - q
+      }
+
+      stat_st[iBootstrap] <- sqrt(n) * sqrt(sum(delta_st^2))
 
     }
     print(map_bootstrap_to_stat[type_boot_user])
