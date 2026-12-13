@@ -220,11 +220,85 @@ perform_multivariate_regression_test <- function(X, Y,
       !is.null(bootstrapOptions) &&
       (bootstrapOptions == "all and also invalid" ||
        bootstrapOptions == "all")
-  ) { #blablalba
+  ) {
+    # Progress bar
+    # -HERE- #
+    # Progress bar
+
+    include_invalid <- identical(bootstrapOptions, "all and also invalid")
+    list_results <- list()
+
+    for (type_boot in names(map_bootstrap_to_stat)) {
+
+      # Takes the valid statistic from the mapping
+      valid_stat <- map_bootstrap_to_stat[[type_boot]]
+
+
+      run_eq <- include_invalid || valid_stat == "eq"
+      run_cent <- include_invalid || valid_stat == "cent"
+
+      stat_st_eq <- rep(NA_real_, nBootstrap)
+      stat_st_cent <- rep(NA_real_, nBootstrap)
+
+
+      for (iBootstrap in seq_len(nBootstrap)) {
+
+        # Generate the bootstrap sample and fit it here to obtain b_hat_st.
+        bootstrap_data = generate_multivariate_bootstrap_data(X, Y, a_hat,
+                                                 b_hat, epsilon_hat,
+                                                 resampling_type = type_boot)
+
+        X_st = cbind("(Intercept)"=1,bootstrap_data$X_st)
+        Y_st = bootstrap_data$Y_st
+
+        # Fit linear regression model on bootstrap data
+        bootstrap_model <- stats::lm.fit(X_st,Y_st)
+        b_hat_st <- as.matrix(bootstrap_model$coefficients)[-1L, , drop = FALSE]
+
+
+        # Some validity checking
+        # -HERE- #
+        # Some validity checking
+        if (run_eq) {
+          stat_st_eq[iBootstrap] <- sqrt(n) * sqrt(sum(b_hat_st^2))
+        }
+
+        if (run_cent) {
+          stat_st_cent[iBootstrap] <- sqrt(n) * sqrt(sum((b_hat_st - b_hat)^2))
+        }
+      }
+      # End of bootstrap ======================================================
+
+      # After bootstrapping - add test statistics to the dataframe ============
+      stat_st_by_type <- list(eq = stat_st_eq, cent = stat_st_cent)
+      type_stats <- if (include_invalid) c("eq", "cent") else valid_stat
+
+
+
+      for (type_stat in type_stats) {
+        bootstrap_stats <- stat_st_by_type[[type_stat]]
+
+        list_results[[length(list_results) + 1L]] <- data.frame(
+          type_boot = type_boot,
+          type_stat = type_stat,
+          pvalues = mean(bootstrap_stats > true_stat),
+          list_stat_st = I(list(bootstrap_stats)),
+          theoretically_valid = type_stat == valid_stat,
+          quantile_95 = quantile(bootstrap_stats, probs = 0.95, names = FALSE),
+          quantile_99 = quantile(bootstrap_stats, probs = 0.99, names = FALSE)
+        )
+      }
+    } #end of the "all" branch
+
+    pvals_df <- do.call(rbind,list_results)
+
+
+
   } else if( (is.list(bootstrapOptions) && length(bootstrapOptions) > 0) ||
-             is.null(bootstrapOptions)){ #blablabla
+             is.null(bootstrapOptions)){
   }
 
+  return (pvals_df)
 }
 
 
