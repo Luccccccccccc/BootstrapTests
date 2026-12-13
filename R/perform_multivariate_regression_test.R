@@ -189,6 +189,7 @@ perform_multivariate_regression_test <- function(X, Y,
               The p-values will not be valid.")
     }
   }
+
   # Computation of the original statistics ===============================
 
   # define the sample size
@@ -206,9 +207,23 @@ perform_multivariate_regression_test <- function(X, Y,
   if (any(is.na(a_hat) | is.na(b_hat) | is.na(epsilon_hat))) {
     stop("Regression model fitting failed: NA values in estimates or residuals")
   }
-
   # calculate T_n = sqrt(n) * ||b_hat||2
   true_stat = sqrt(n) * sqrt(sum(b_hat^2))
+
+
+  # Bootstrapping ===========================================================
+
+  # Only calculate all combinations of bootstrap resampling schemes if user
+  # asks for them.
+
+  if (!is.list(bootstrapOptions) &&
+      !is.null(bootstrapOptions) &&
+      (bootstrapOptions == "all and also invalid" ||
+       bootstrapOptions == "all")
+  ) { #blablalba
+  } else if( (is.list(bootstrapOptions) && length(bootstrapOptions) > 0) ||
+             is.null(bootstrapOptions)){ #blablabla
+  }
 
 }
 
