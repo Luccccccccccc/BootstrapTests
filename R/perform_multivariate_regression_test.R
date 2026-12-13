@@ -242,7 +242,7 @@ perform_multivariate_regression_test <- function(X, Y,
     stop("Regression model fitting failed: NA values in estimates or residuals")
   }
   # calculate the original statistic: T_n = sqrt(n) * ||Rb_hat-q||2
-  true_stat <- sqrt(n) * sqrt(sum((R%*%b_hat-q)^2))
+  stat_obs <- sqrt(n) * sqrt(sum((R%*%b_hat-q)^2))
 
 
   # Bootstrapping ===========================================================
@@ -316,7 +316,7 @@ perform_multivariate_regression_test <- function(X, Y,
         list_results[[length(list_results) + 1L]] <- data.frame(
           type_boot = type_boot,
           type_stat = type_stat,
-          pvalues = mean(bootstrap_stats > true_stat),
+          pvalues = mean(bootstrap_stats > stat_obs),
           list_stat_st = I(list(bootstrap_stats)),
           theoretically_valid = type_stat == valid_stat,
           quantile_95 = quantile(bootstrap_stats, probs = 0.95, names = FALSE),
@@ -359,7 +359,7 @@ perform_multivariate_regression_test <- function(X, Y,
     pvals_df <- data.frame(
       type_boot = type_boot_user,
       type_stat = type_stat_user,
-      pvalue = mean(stat_st > true_stat),
+      pvalue = mean(stat_st > stat_obs),
       theoretically_valid = identical(type_stat_user,map_bootstrap_to_stat[type_stat_user]),
       quantile_95 = quantile(stat_st, probs = 0.95, names = FALSE),
       quantile_99 = quantile(stat_st, probs = 0.99, names = FALSE)
