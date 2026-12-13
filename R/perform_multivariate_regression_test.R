@@ -97,7 +97,7 @@ perform_multivariate_regression_test <- function(X, Y,
                                     nBootstrap = 100,
                                     show_progress = TRUE,
                                     bootstrapOptions = NULL,
-                                    Restrictions = NULL,
+                                    R = NULL,
                                     q = NULL) {
 
   # Initialize default values for the bootstrap options
@@ -206,7 +206,20 @@ perform_multivariate_regression_test <- function(X, Y,
     }
   }
 
+  if (!is.null(R)) {
+    if  (ncol(R) != ncol(X)) {
+      stop("Expected ", ncol(X), " columns in R, got ", ncol(R), ".",
+         call. = FALSE)}
+    else if (!is.null(q) && (nrow(R) != length(q))) {
+      stop("Expected ", nrow(R), " hypothesized values of q got ", length(q), ".")
+    }
+
+
+
+
   # Computation of the original statistics ===============================
+
+
 
   # define the sample size
   n = nrow(X)
