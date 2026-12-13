@@ -216,6 +216,7 @@ perform_multivariate_regression_test <- function(X, Y,
     else if (!is.null(q) && (nrow(R) != length(q))) {
       stop("Expected ", nrow(R), " hypothesized values of q got ", length(q), ".")
     }
+  }
 
 
 
@@ -233,8 +234,8 @@ perform_multivariate_regression_test <- function(X, Y,
   b_hat <- coefficients[-1L, , drop = FALSE]
   epsilon_hat <- model$residuals
 
-  # Checking for user input
-  if (is.null(R)) R <- diag(length(b))
+  # Checking if the User inputted q and R.
+  if (is.null(R)) R <- diag(ncol(X))
   if (is.null(q)) q <- numeric(nrow(R))
 
   # Check for NA
@@ -295,11 +296,11 @@ perform_multivariate_regression_test <- function(X, Y,
         # -HERE- #
         # Some validity checking
         if (run_eq) {
-          stat_st_eq[iBootstrap] <- sqrt(n) * sqrt(sum(b_hat_st^2))
+          stat_st_eq[iBootstrap] <- sqrt(n) * sqrt(sum((R%*%b_hat_st - q)^2))
         }
 
         if (run_cent) {
-          stat_st_cent[iBootstrap] <- sqrt(n) * sqrt(sum((b_hat_st - b_hat)^2))
+          stat_st_cent[iBootstrap] <- sqrt(n) * sqrt(sum((R%*%(b_hat_st - b_hat))^2))
         }
       }
       # End of bootstrap ======================================================
@@ -365,7 +366,6 @@ perform_multivariate_regression_test <- function(X, Y,
       quantile_99 = quantile(stat_st, probs = 0.99, names = FALSE)
     )
   }
-
   return (pvals_df)
 }
 
