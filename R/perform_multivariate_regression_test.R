@@ -228,8 +228,9 @@ perform_multivariate_regression_test <- function(X, Y,
     include_invalid <- identical(bootstrapOptions, "all and also invalid")
     list_results <- list()
 
-    for (type_boot in names(map_bootstrap_to_stat)) {
 
+    for (type_boot in names(map_bootstrap_to_stat)) {
+      print(names(map_bootstrap_to_stat))
       # Takes the valid statistic from the mapping
       valid_stat <- map_bootstrap_to_stat[[type_boot]]
 
@@ -296,6 +297,39 @@ perform_multivariate_regression_test <- function(X, Y,
 
   } else if( (is.list(bootstrapOptions) && length(bootstrapOptions) > 0) ||
              is.null(bootstrapOptions)){
+
+    stat_st <- rep(NA_real_, nBootstrap)
+
+    for (iBootstrap in seq_len(nBootstrap)) {
+
+      # Generate the bootstrap sample and fit it here to obtain b_hat_st.
+      bootstrap_data = generate_multivariate_bootstrap_data(X, Y, a_hat,
+                                                            b_hat, epsilon_hat,
+                                                            resampling_type = type_boot_user)
+
+      X_st = cbind("(Intercept)"=1,bootstrap_data$X_st)
+      Y_st = bootstrap_data$Y_st
+
+      # Fit linear regression model on bootstrap data
+      bootstrap_model <- stats::lm.fit(X_st,Y_st)
+      b_hat_st <- as.matrix(bootstrap_model$coefficients)[-1L, , drop = FALSE]
+
+      # Some validity checking
+      # -HERE- #
+      # Some validity checking
+
+      # computes bootstrapped statistic
+      stat_st[iBootstrap] <- sqrt(n) * sqrt(sum((b_hat_st - as.integer(type_stat_user == "cent")*b_hat)^2))
+
+    }
+    pvals_df <- data.frame(
+      type_boot = type_boot_user,
+      type_stat = type_stat_user,
+      pvalue = mean(stat_st > true_stat),
+      theoretically_valid = identical(type_stat_user,map_bootstrap_to_stat[type_stat_user]),
+      quantile_95 = quantile(stat_st, probs = 0.95, names = FALSE),
+      quantile_99 = quantile(stat_st, probs = 0.99, names = FALSE)
+    )
   }
 
   return (pvals_df)
