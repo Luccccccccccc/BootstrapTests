@@ -142,6 +142,7 @@ perform_multivariate_regression_test <- function(X, Y,
              !is.character(bootstrapOptions)){
     stop("Invalid bootstrap options. Please check your inputs.")}
 
+
   # Checking the validity of the inputs
   if ( is.numeric(X) == FALSE || is.numeric(Y) == FALSE ){
     stop("X and Y must be numeric vectors or matrices. Please check your input data.")
@@ -206,6 +207,8 @@ perform_multivariate_regression_test <- function(X, Y,
     }
   }
 
+  # Validate ncol(R) == length(b) and length(q) == nrow(R).
+
   if (!is.null(R)) {
     if  (ncol(R) != ncol(X)) {
       stop("Expected ", ncol(X), " columns in R, got ", ncol(R), ".",
@@ -219,8 +222,6 @@ perform_multivariate_regression_test <- function(X, Y,
 
   # Computation of the original statistics ===============================
 
-
-
   # define the sample size
   n = nrow(X)
 
@@ -232,12 +233,16 @@ perform_multivariate_regression_test <- function(X, Y,
   b_hat <- coefficients[-1L, , drop = FALSE]
   epsilon_hat <- model$residuals
 
+  # Checking for user input
+  if (is.null(R)) R <- diag(length(b))
+  if (is.null(q)) q <- numeric(nrow(R))
+
   # Check for NA
   if (any(is.na(a_hat) | is.na(b_hat) | is.na(epsilon_hat))) {
     stop("Regression model fitting failed: NA values in estimates or residuals")
   }
-  # calculate T_n = sqrt(n) * ||b_hat||2
-  true_stat = sqrt(n) * sqrt(sum(b_hat^2))
+  # calculate the original statistic: T_n = sqrt(n) * ||Rb_hat-q||2
+  true_stat <- sqrt(n) * sqrt(sum((R%*%b_hat-q)^2))
 
 
   # Bootstrapping ===========================================================
