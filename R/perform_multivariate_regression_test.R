@@ -96,7 +96,9 @@ generate_multivariate_bootstrap_data <- function(X, Y, a_hat = NA, b_hat = NA,
 perform_multivariate_regression_test <- function(X, Y,
                                     nBootstrap = 100,
                                     show_progress = TRUE,
-                                    bootstrapOptions = NULL) {
+                                    bootstrapOptions = NULL,
+                                    Restrictions = NULL,
+                                    q = NULL) {
 
   # Initialize default values for the bootstrap options
   type_boot_user = "indep"
@@ -211,11 +213,11 @@ perform_multivariate_regression_test <- function(X, Y,
 
   dataframe<- data.frame(X = X, Y = Y)
 
-  model<- stats::lm(Y~X, data = dataframe)
-  # obtain estimates for parameters and residuals from the model
-  a_hat = model$coefficients[[1]]
-  b_hat = coef(model[-1L])
-  epsilon_hat = model$residuals
+  model <- stats::lm.fit(cbind("(Intercept)" = 1, X), Y)
+  coefficients <- as.matrix(model$coefficients)
+  a_hat <- coefficients[1L, ]
+  b_hat <- coefficients[-1L, , drop = FALSE]
+  epsilon_hat <- model$residuals
 
   # Check for NA
   if (any(is.na(a_hat) | is.na(b_hat) | is.na(epsilon_hat))) {
