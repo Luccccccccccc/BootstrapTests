@@ -1,4 +1,4 @@
-generate_multivariate_bootstrap_data <- function(X, Y, a_hat = NA, b_hat = NA,
+generate_multivariate_bootstrap_data <- function(X, Y, a_hat = NA, b_hat = NA, b_null = NA,
                                     epsilon_hat = NA, resampling_type)
 
 
@@ -15,15 +15,17 @@ generate_multivariate_bootstrap_data <- function(X, Y, a_hat = NA, b_hat = NA,
 
 
   # checking that relevant regression model inputs are given for resampling schemes
-  if ( (anyNA(a_hat) || anyNA(b_hat) || anyNA(epsilon_hat) )
-       &
+  if ( (anyNA(a_hat) || anyNA(b_hat) || anyNA(epsilon_hat))
+       &&
        ( resampling_type == "res_bs" || resampling_type == "fixed_design_bs_Hnull"
          || resampling_type == "fixed_design_bs"
          || resampling_type == "hybrid_null_bs" )
+
   ){
     stop("Resampling scheme", resampling_type," needs a_hat, b_hat,
           epsilon_hat as inputs.")
   }
+
 
   # define the sample size
   n = nrow(X)
@@ -56,15 +58,16 @@ generate_multivariate_bootstrap_data <- function(X, Y, a_hat = NA, b_hat = NA,
     Y_st = a_hat+X_st%*%b_hat+epsilon_st
   }
 
-  # # Bootstrap of Category 4: fixed design residual bootstrap (using H0)
-  # # Resample epsilon_1^*,...,epsilon_1^* from \hat{epsilon_hat}_1,..,\hat{epsilon}_n.
-  # # Set X_i^*:=X_i for all i=1,...n, i.e. use fixed design and no resampling on the X-values.
-  # if (resampling_type == 'fixed_design_bs_Hnull') {
-  #   permutation = sample.int(n, replace = TRUE)
-  #   epsilon_st = epsilon_hat[permutation]
-  #   X_st = X
-  #   Y_st = a_hat+epsilon_st
-  # }
+  # Bootstrap of Category 4: fixed design residual bootstrap (using H0)
+  # Resample epsilon_1^*,...,epsilon_1^* from \hat{epsilon_hat}_1,..,\hat{epsilon}_n.
+  # Set X_i^*:=X_i for all i=1,...n, i.e. use fixed design and no resampling on the X-values.
+  # Generate Y_i^* = a_hat + X_i*b_null + epsilon_i^*
+  if (resampling_type == 'fixed_design_bs_Hnull') {
+    permutation = sample.int(n, replace = TRUE)
+    epsilon_st = epsilon_hat[permutation]
+    X_st = X
+    Y_st = a_hat+ X_st %*% b_null + epsilon_st
+  }
 
   # Bootstrap of Category 4: fixed design residual bootstrap (not using H0)
   # Resample epsilon_1^*,...,epsilon_1^* from \hat{epsilon_hat}_1,..,\hat{epsilon}_n.
@@ -228,6 +231,7 @@ perform_multivariate_regression_test <- function(X, Y,
 
   dataframe<- data.frame(X = X, Y = Y)
 
+  # fits the OLS model
   model <- stats::lm.fit(cbind("(Intercept)" = 1, X), Y)
   coefficients <- as.matrix(model$coefficients)
   a_hat <- coefficients[1L, ]
@@ -237,6 +241,28 @@ perform_multivariate_regression_test <- function(X, Y,
   # Checking if the User inputted q and R.
   if (is.null(R)) R <- diag(ncol(X))
   if (is.null(q)) q <- numeric(nrow(R))
+
+  # requirements: well defined q, R and b hat.
+  # Computes b_bull = b_hat + (X'X)-1R'[R(X'X)R']-1(q-Rb_hat)
+
+
+  if (requires_bNull) {
+    X_centered <- sweep(X, 2L, colMeans(X), "-")
+
+    G <- crossprod(X_centered)
+    A <- solve(G, t(R))
+    b_null <- b_hat + A %*% solve(R %*% A, q - drop(R %*% b_hat))
+
+    # Refit the single intercept given the restricted slopes
+    a_null <- mean(Y) - drop(colMeans(X) %*% b_null)
+
+    # Check the restriction
+    all.equal(drop(R %*% b_null), q, check.attributes = FALSE)
+  }
+
+
+
+
 
   # Check for NA
   if (anyNA(a_hat) || anyNA(b_hat) || anyNA(epsilon_hat)) {
@@ -261,6 +287,7 @@ perform_multivariate_regression_test <- function(X, Y,
     # Progress bar
 
     include_invalid <- identical(bootstrapOptions, "all and also invalid")
+    include_b
     list_results <- list()
 
 
