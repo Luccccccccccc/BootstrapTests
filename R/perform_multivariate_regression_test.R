@@ -244,7 +244,9 @@ perform_multivariate_regression_test <- function(X, Y,
 
   # requirements: well defined q, R and b hat.
   # Computes b_bull = b_hat + (X'X)-1R'[R(X'X)R']-1(q-Rb_hat)
-
+  b_null <- NA
+  a_null <- NA
+  requires_bNull <- (type_boot_user %in% list("fixed_design_bs_Hnull","hybrid_null_bs"))
 
   if (requires_bNull) {
     X_centered <- sweep(X, 2L, colMeans(X), "-")
@@ -257,10 +259,11 @@ perform_multivariate_regression_test <- function(X, Y,
     a_null <- mean(Y) - drop(colMeans(X) %*% b_null)
 
     # Check the restriction
-    all.equal(drop(R %*% b_null), q, check.attributes = FALSE)
+    if(!all.equal(drop(R %*% b_null), q, check.attributes = FALSE)) {
+        stop("Could not produce the constrained OLS fit with the current restriction,
+             remove nearly redundant rows of R and
+             make sure that X transpose X is not nearly collinear")}
   }
-
-
 
 
 
