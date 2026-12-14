@@ -109,7 +109,12 @@ perform_multivariate_regression_test <- function(X, Y,
 
   # Mapping vector from bootstrap options to the valid test statistics
   map_bootstrap_to_stat = c( indep                   = "eq",
-                             NP                      = "cent")
+                             NP                      = "cent",
+                             res_bs                  = "cent",
+                             hybrid_null_bs          = "eq",
+                             fixed_design_bs         = "cent",
+                             fixed_design_bs_Hnull   = "eq")
+
 
   # When a user chooses a valid bootstrap scheme not in list format, but as a single string
   # (ex: bootstrapOptions = "indep"), the right mapping is chosen and assigned.
