@@ -1,4 +1,4 @@
-generate_multivariate_bootstrap_data <- function(X, Y, a_hat = NA, b_hat = NA, b_null = NA,
+generate_multivariate_bootstrap_data <- function(X, Y, a_hat = NA, b_hat = NA, b_null = NA, a_null = NA,
                                     epsilon_hat = NA, resampling_type)
 
 
@@ -25,6 +25,14 @@ generate_multivariate_bootstrap_data <- function(X, Y, a_hat = NA, b_hat = NA, b
     stop("Resampling scheme", resampling_type," needs a_hat, b_hat,
           epsilon_hat as inputs.")
   }
+
+  if (anyNA(b_null)
+      && (resampling_type == "fixed_design_bs_Hnull" || resampling_type == "hybrid_null_bs")
+
+  ){
+    stop("Resampling scheme", resampling_type," needs b_null as input.")
+
+      }
 
 
   # define the sample size
@@ -72,6 +80,7 @@ generate_multivariate_bootstrap_data <- function(X, Y, a_hat = NA, b_hat = NA, b
   # Bootstrap of Category 4: fixed design residual bootstrap (not using H0)
   # Resample epsilon_1^*,...,epsilon_1^* from \hat{epsilon_hat}_1,..,\hat{epsilon}_n.
   # Set X_i^*:=X_i for all i=1,...n, i.e. use fixed design and no resampling on the X-values.
+  # Generate Y_i^* = a_hat + X_i*b_hat + epsilon_i^*
   if (resampling_type == 'fixed_design_bs') {
     permutation = sample.int(n, replace = TRUE)
     epsilon_st = epsilon_hat[permutation]
@@ -79,15 +88,15 @@ generate_multivariate_bootstrap_data <- function(X, Y, a_hat = NA, b_hat = NA, b
     Y_st = a_hat + X_st %*% b_hat + epsilon_st
   }
 
-  # #Bootstrap of Category 5: hybrid null bootstrap
-  # #Resample X*,Y* using the nonparametric bootstrap from X,epsilon_hat
-  # #Using H0
-  # if (resampling_type == 'hybrid_null_bs') {
-  #   permutation = sample.int(n, replace = TRUE)
-  #   X_st = X[permutation, , drop = FALSE]
-  #   epsilon_st = epsilon_hat[permutation]
-  #   Y_st = a_hat+epsilon_st
-  # }
+  #Bootstrap of Category 5: hybrid null bootstrap
+  #Resample X*,Y* using the nonparametric bootstrap from X,epsilon_hat
+  #Using H0
+  if (resampling_type == 'hybrid_null_bs') {
+    permutation = sample.int(n, replace = TRUE)
+    X_st = X[permutation, , drop = FALSE]
+    epsilon_st = epsilon_hat[permutation]
+    Y_st = a_hat + X_st %*% b_null + epsilon_st
+  }
 
   bs_data <- list(X_st = X_st, Y_st = Y_st)
   return(bs_data)
